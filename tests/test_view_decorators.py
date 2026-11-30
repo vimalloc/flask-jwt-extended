@@ -1,4 +1,5 @@
 from datetime import timedelta
+from http import HTTPStatus
 
 import pytest
 from dateutil.relativedelta import relativedelta
@@ -16,7 +17,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY, encode_token, get_jwt_manager, make_headers
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -64,17 +65,17 @@ def test_jwt_required(app):
     # Access and fresh access should be able to access this
     for token in (access_token, fresh_access_token):
         response = test_client.get(url, headers=make_headers(token))
-        assert response.status_code == 200
+        assert response.status_code == HTTPStatus.OK
         assert response.get_json() == {"foo": "bar"}
 
     # Test accessing jwt_required with no jwt in the request
     response = test_client.get(url, headers=None)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing Authorization Header"}
 
     # Test refresh token access to jwt_required
     response = test_client.get(url, headers=make_headers(refresh_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Only non-refresh tokens are allowed"}
 
 
@@ -95,27 +96,27 @@ def test_fresh_jwt_required(app):
         )
 
     response = test_client.get(url, headers=make_headers(fresh_access_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Fresh token required"}
 
     response = test_client.get(url, headers=make_headers(fresh_timed_access_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     response = test_client.get(url, headers=make_headers(stale_timed_access_token))
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Fresh token required"}
 
     response = test_client.get(url, headers=None)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing Authorization Header"}
 
     response = test_client.get(url, headers=make_headers(refresh_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Only non-refresh tokens are allowed"}
 
     # Test with custom response
@@ -126,7 +127,7 @@ def test_fresh_jwt_required(app):
         return jsonify(msg="foobar"), 201
 
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 201
+    assert response.status_code == HTTPStatus.CREATED
     assert response.get_json() == {"msg": "foobar"}
 
 
@@ -140,19 +141,19 @@ def test_refresh_jwt_required(app):
         refresh_token = create_refresh_token("username")
 
     response = test_client.get(url, headers=make_headers(fresh_access_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Only refresh tokens are allowed"}
 
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Only refresh tokens are allowed"}
 
     response = test_client.get(url, headers=None)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing Authorization Header"}
 
     response = test_client.get(url, headers=make_headers(refresh_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -168,11 +169,11 @@ def test_jwt_required_no_typecheck(app):
 
     for token in (access_token, fresh_access_token, refresh_token):
         response = test_client.get(url, headers=make_headers(token))
-        assert response.status_code == 200
+        assert response.status_code == HTTPStatus.OK
         assert response.get_json() == {"foo": "bar"}
 
     response = test_client.get(url, headers=None)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing Authorization Header"}
 
 
@@ -190,19 +191,19 @@ def test_jwt_optional(app, delta_func):
         )
 
     response = test_client.get(url, headers=make_headers(fresh_access_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "baz"}
 
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "baz"}
 
     response = test_client.get(url, headers=make_headers(refresh_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Only non-refresh tokens are allowed"}
 
     response = test_client.get(url, headers=make_headers(expired_token))
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Token has expired"}
 
 
@@ -212,34 +213,34 @@ def test_jwt_optional_with_no_valid_jwt(app):
 
     # No auth headers
     response = test_client.get(url, headers=None)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     # auth header with type that isn't configured to be checked
     response = test_client.get(url, headers={"Authorization": "basic creds"})
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     # auth header with Bearer type but no JWT
     response = test_client.get(url, headers={"Authorization": "Bearer "})
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {
         "msg": "Bad Authorization header. Expected 'Authorization: Bearer <JWT>'"
     }
 
     # Bearer token malformed
     response = test_client.get(url, headers={"Authorization": "Bearer xxx"})
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Not enough segments"}
 
     # auth header comma seperated with no bearer token
     response = test_client.get(url, headers={"Authorization": "Foo 1, Bar 2, Baz, 3"})
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     # auth header comma seperated with missing bearer token
     response = test_client.get(url, headers={"Authorization": "Foo 1, Bearer, Baz, 3"})
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {
         "msg": "Bad Authorization header. Expected 'Authorization: Bearer <JWT>'"
     }
@@ -248,12 +249,12 @@ def test_jwt_optional_with_no_valid_jwt(app):
     response = test_client.get(
         url, headers={"Authorization": "Foo 1, Bearer 2, Baz, 3"}
     )
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Not enough segments"}
 
     # Unexpected token
     response = test_client.get(url, headers={"Authorization": "Bearer ,,0"})
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {
         "msg": "Bad Authorization header. Expected 'Authorization: Bearer <JWT>'"
     }
@@ -279,16 +280,16 @@ def test_override_jwt_location(app):
     url = "/protected_other"
     response = test_client.get(url, headers=make_headers(access_token))
     assert response.get_json() == {"foo": "bar"}
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
     url = "/protected"
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": 'Missing cookie "access_token_cookie"'}
 
     url = "/protected_invalid"
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 500
+    assert response.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
 
 
 def test_invalid_jwt(app):
@@ -299,7 +300,7 @@ def test_invalid_jwt(app):
 
     # Test default response
     response = test_client.get(url, headers=make_headers(invalid_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Invalid header padding"}
 
     # Test custom response
@@ -308,7 +309,7 @@ def test_invalid_jwt(app):
         return jsonify(msg="foobar"), 201
 
     response = test_client.get(url, headers=make_headers(invalid_token))
-    assert response.status_code == 201
+    assert response.status_code == HTTPStatus.CREATED
     assert response.get_json() == {"msg": "foobar"}
 
 
@@ -318,7 +319,7 @@ def test_jwt_missing_claims(app):
     token = encode_token(app, {"foo": "bar"})
 
     response = test_client.get(url, headers=make_headers(token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Missing claim: sub"}
 
 
@@ -329,19 +330,19 @@ def test_jwt_invalid_audience(app):
     # No audience claim expected or provided - OK
     access_token = encode_token(app, {"sub": "me"})
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
     # Audience claim expected and not provided - not OK
     app.config["JWT_DECODE_AUDIENCE"] = "my_audience"
     access_token = encode_token(app, {"sub": "me"})
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": 'Token is missing the "aud" claim'}
 
     # Audience claim still expected and wrong one provided - not OK
     access_token = encode_token(app, {"aud": "different_audience", "sub": "me"})
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Audience doesn't match"}
 
 
@@ -352,19 +353,19 @@ def test_jwt_invalid_issuer(app):
     # No issuer claim expected or provided - OK
     access_token = encode_token(app, {"sub": "me"})
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
     # Issuer claim expected and not provided - not OK
     app.config["JWT_DECODE_ISSUER"] = "my_issuer"
     access_token = encode_token(app, {"sub": "me"})
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": 'Token is missing the "iss" claim'}
 
     # Issuer claim still expected and wrong one provided - not OK
     access_token = encode_token(app, {"iss": "different_issuer", "sub": "me"})
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Invalid issuer"}
 
 
@@ -374,7 +375,7 @@ def test_malformed_token(app):
 
     access_token = "foobarbaz"
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Not enough segments"}
 
 
@@ -388,7 +389,7 @@ def test_expired_token(app, delta_func):
 
     # Test default response
     response = test_client.get(url, headers=make_headers(token))
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Token has expired"}
 
     # Test new custom response
@@ -400,7 +401,7 @@ def test_expired_token(app, delta_func):
         return jsonify(msg="foobar"), 201
 
     response = test_client.get(url, headers=make_headers(token))
-    assert response.status_code == 201
+    assert response.status_code == HTTPStatus.CREATED
     assert response.get_json() == {"msg": "foobar"}
 
 
@@ -422,7 +423,7 @@ def test_expired_token_via_decode_token(app):
     test_client = app.test_client()
     response = test_client.get("/test")
     assert response.get_json() == {"msg": "foobar"}
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
 
 
 def test_no_token(app):
@@ -432,7 +433,7 @@ def test_no_token(app):
 
     # Test default response
     response = test_client.get(url, headers=None)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing Authorization Header"}
 
     # Test custom response
@@ -441,7 +442,7 @@ def test_no_token(app):
         return jsonify(msg="foobar"), 201
 
     response = test_client.get(url, headers=None)
-    assert response.status_code == 201
+    assert response.status_code == HTTPStatus.CREATED
     assert response.get_json() == {"msg": "foobar"}
 
 
@@ -454,7 +455,7 @@ def test_different_token_algorightm(app):
     app.config["JWT_ALGORITHM"] = "HS512"
 
     response = test_client.get(url, headers=make_headers(token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "The specified alg value is not allowed"}
 
 
@@ -472,7 +473,7 @@ def test_verify_jwt_in_request_returns_decoded_token(app):
         token = create_access_token("username")
 
     response = test_client.get(url, headers=make_headers(token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -483,5 +484,5 @@ def test_non_string_identity(app):
         token = create_access_token(1234)
 
     response = test_client.get(url, headers=make_headers(token))
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "Subject must be a string"}

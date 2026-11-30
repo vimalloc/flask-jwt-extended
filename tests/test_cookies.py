@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify, request
 
@@ -14,6 +16,8 @@ from flask_jwt_extended import (
 )
 from tests.utils import JWT_SECRET_KEY
 
+JWT_AND_CSRF_COOKIE_COUNT = 2
+
 
 def _get_cookie_from_response(response, cookie_name):
     cookie_headers = response.headers.getlist("Set-Cookie")
@@ -28,7 +32,7 @@ def _get_cookie_from_response(response, cookie_name):
     return None
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -118,29 +122,29 @@ def test_jwt_refresh_required_with_cookies(app, options):
 
     # Test without cookies
     response = test_client.get(protected_url)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": f'Missing cookie "{cookie_name}"'}
 
     # Test after receiving cookies
     test_client.get(auth_url)
     response = test_client.get(protected_url)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     # Test after issuing a 'logout' to delete the cookies
     test_client.get(delete_url)
     response = test_client.get(protected_url)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": f'Missing cookie "{cookie_name}"'}
 
     # log back in once more to test that clearing all tokens works
     test_client.get(auth_url)
     response = test_client.get(protected_url)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
     test_client.get("/delete_tokens")
     response = test_client.get(protected_url)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": f'Missing cookie "{cookie_name}"'}
 
 
@@ -161,13 +165,13 @@ def test_default_access_csrf_protection(app, options):
 
     # Test you cannot post without the additional csrf protection
     response = test_client.post(post_url)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing CSRF token"}
 
     # Test that you can post with the csrf double submit value
     csrf_headers = {"X-CSRF-TOKEN": csrf_token}
     response = test_client.post(post_url, headers=csrf_headers)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -186,7 +190,7 @@ def test_non_matching_csrf_token(app, options):
     test_client.get(auth_url)
     csrf_headers = {"X-CSRF-TOKEN": "totally_wrong_token"}
     response = test_client.post(post_url, headers=csrf_headers)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "CSRF double submit tokens do not match"}
 
 
@@ -205,7 +209,7 @@ def test_csrf_disabled(app, options):
     # Get the jwt cookies and csrf double submit tokens
     test_client.get(auth_url)
     response = test_client.post(post_url)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -229,7 +233,7 @@ def test_csrf_with_custom_header_names(app, options):
     # Test that you can post with the csrf double submit value
     csrf_headers = {"FOO": csrf_token}
     response = test_client.post(post_url, headers=csrf_headers)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -252,7 +256,7 @@ def test_csrf_with_default_form_field(app, options):
     # Test that you can post with the csrf double submit value
     csrf_data = {"csrf_token": csrf_token}
     response = test_client.post(post_url, data=csrf_data)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -277,7 +281,7 @@ def test_csrf_with_custom_form_field(app, options):
     # Test that you can post with the csrf double submit value
     csrf_data = {"FOO": csrf_token}
     response = test_client.post(post_url, data=csrf_data)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -304,18 +308,18 @@ def test_custom_csrf_methods(app, options):
 
     # Ensure we can now do posts without csrf
     response = test_client.post(post_url)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     # Ensure GET requests now fail without csrf
     response = test_client.get(get_url)
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing CSRF token"}
 
     # Ensure GET requests now succeed with csrf
     csrf_headers = {"X-CSRF-TOKEN": csrf_token}
     response = test_client.get(get_url, headers=csrf_headers)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
 
@@ -325,7 +329,7 @@ def test_default_cookie_options(app):
     # Test the default access cookies
     response = test_client.get("/access_token")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     access_cookie = _get_cookie_from_response(response, "access_token_cookie")
     assert access_cookie is not None
@@ -342,7 +346,7 @@ def test_default_cookie_options(app):
     # Test the default refresh cookies
     response = test_client.get("/refresh_token")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     refresh_cookie = _get_cookie_from_response(response, "refresh_token_cookie")
     assert refresh_cookie is not None
@@ -368,7 +372,7 @@ def test_custom_cookie_options(app):
     # Test access cookies with changed options
     response = test_client.get("/access_token")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     access_cookie = _get_cookie_from_response(response, "access_token_cookie")
     assert access_cookie is not None
@@ -390,7 +394,7 @@ def test_custom_cookie_options(app):
     # Test refresh cookies with changed options
     response = test_client.get("/refresh_token")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     refresh_cookie = _get_cookie_from_response(response, "refresh_token_cookie")
     assert refresh_cookie is not None
@@ -425,7 +429,7 @@ def test_custom_cookie_names_and_paths(app):
     # Test the default access cookies
     response = test_client.get("/access_token")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     access_cookie = _get_cookie_from_response(response, "access_foo")
     access_csrf_cookie = _get_cookie_from_response(response, "access_foo_csrf")
@@ -437,7 +441,7 @@ def test_custom_cookie_names_and_paths(app):
     # Test the default refresh cookies
     response = test_client.get("/refresh_token")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     refresh_cookie = _get_cookie_from_response(response, "refresh_foo")
     refresh_csrf_cookie = _get_cookie_from_response(response, "refresh_foo_csrf")
@@ -493,13 +497,13 @@ def test_jwt_optional_with_csrf_enabled(app):
     # User without a token should be able to reach the endpoint without
     # getting a CSRF error
     response = test_client.post("/optional_post_protected")
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}
 
     # User with a token should still get a CSRF error if csrf not present
     response = test_client.get("/access_token")
     response = test_client.post("/optional_post_protected")
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Missing CSRF token"}
 
 
@@ -530,7 +534,7 @@ def test_override_domain_option(app, options):
     # Test set access cookies with custom domain
     response = test_client.get(f"{auth_url}?domain={domain}")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     access_cookie = _get_cookie_from_response(response, auth_cookie_name)
     assert access_cookie is not None
@@ -543,7 +547,7 @@ def test_override_domain_option(app, options):
     # Test unset access cookies with custom domain
     response = test_client.get(f"{delete_url}?domain={domain}")
     cookies = response.headers.getlist("Set-Cookie")
-    assert len(cookies) == 2  # JWT and CSRF value
+    assert len(cookies) == JWT_AND_CSRF_COOKIE_COUNT
 
     access_cookie = _get_cookie_from_response(response, auth_cookie_name)
     assert access_cookie is not None

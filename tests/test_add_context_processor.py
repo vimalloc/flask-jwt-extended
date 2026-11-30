@@ -5,7 +5,7 @@ from flask_jwt_extended import JWTManager, create_access_token, jwt_required
 from tests.utils import JWT_SECRET_KEY
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY

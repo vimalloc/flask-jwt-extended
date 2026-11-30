@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -11,7 +13,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY, get_jwt_manager, make_headers
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -43,7 +45,7 @@ def test_jwt_headers_in_access_token(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json().get("foo") == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_non_serializable_headers(app):
@@ -70,7 +72,7 @@ def test_jwt_headers_in_refresh_token(app):
     test_client = app.test_client()
     response = test_client.get("/protected2", headers=make_headers(refresh_token))
     assert response.get_json().get("foo") == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_jwt_header_in_refresh_token_specified_at_creation(app):
@@ -82,7 +84,7 @@ def test_jwt_header_in_refresh_token_specified_at_creation(app):
     test_client = app.test_client()
     response = test_client.get("/protected2", headers=make_headers(refresh_token))
     assert response.get_json().get("foo") == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_jwt_header_in_access_token_specified_at_creation(app):
@@ -94,7 +96,7 @@ def test_jwt_header_in_access_token_specified_at_creation(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json().get("foo") == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_jwt_header_in_access_token_specified_at_creation_override(app):
@@ -112,7 +114,7 @@ def test_jwt_header_in_access_token_specified_at_creation_override(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json().get("foo") == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_jwt_header_in_refresh_token_specified_at_creation_override(app):
@@ -130,4 +132,4 @@ def test_jwt_header_in_refresh_token_specified_at_creation_override(app):
     test_client = app.test_client()
     response = test_client.get("/protected2", headers=make_headers(access_token))
     assert response.get_json().get("foo") == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK

@@ -35,12 +35,12 @@ def get_jwt_manager() -> "JWTManager":
 
 def has_user_lookup() -> bool:
     jwt_manager = get_jwt_manager()
-    return jwt_manager._user_lookup_callback is not None
+    return jwt_manager._user_lookup_callback is not None  # noqa: SLF001
 
 
 def user_lookup(*args, **kwargs) -> Any:
     jwt_manager = get_jwt_manager()
-    return jwt_manager._user_lookup_callback and jwt_manager._user_lookup_callback(
+    return jwt_manager._user_lookup_callback and jwt_manager._user_lookup_callback(  # noqa: SLF001
         *args, **kwargs
     )
 
@@ -54,13 +54,13 @@ def verify_token_type(decoded_token: dict, refresh: bool) -> None:
 
 def verify_token_not_blocklisted(jwt_header: dict, jwt_data: dict) -> None:
     jwt_manager = get_jwt_manager()
-    if jwt_manager._token_in_blocklist_callback(jwt_header, jwt_data):
+    if jwt_manager._token_in_blocklist_callback(jwt_header, jwt_data):  # noqa: SLF001
         raise RevokedTokenError(jwt_header, jwt_data)
 
 
 def custom_verification_for_token(jwt_header: dict, jwt_data: dict) -> None:
     jwt_manager = get_jwt_manager()
-    if not jwt_manager._token_verification_callback(jwt_header, jwt_data):
+    if not jwt_manager._token_verification_callback(jwt_header, jwt_data):  # noqa: SLF001
         error_msg = "User claims verification failed"
         raise UserClaimsVerificationError(error_msg, jwt_header, jwt_data)
 

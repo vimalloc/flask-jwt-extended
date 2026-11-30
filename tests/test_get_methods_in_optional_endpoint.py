@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -13,7 +15,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -26,7 +28,7 @@ def app():
         assert get_jwt_header() == {}
         assert get_jwt_identity() is None
         assert get_current_user() is None
-        assert current_user._get_current_object() is None
+        assert current_user._get_current_object() is None  # noqa: SLF001
         return jsonify(foo="bar")
 
     @jwt.user_lookup_loader
@@ -39,5 +41,5 @@ def app():
 def test_get_jwt_in_optional_route(app):
     test_client = app.test_client()
     response = test_client.get("/optional")
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}

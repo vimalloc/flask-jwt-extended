@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -5,7 +7,7 @@ from flask_jwt_extended import JWTManager, create_access_token, jwt_required
 from tests.utils import JWT_SECRET_KEY, get_jwt_manager, make_headers
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -49,7 +51,7 @@ def test_successful_claims_validation(app, url):
 
     response = test_client.get(url, headers=make_headers(access_token))
     assert response.get_json()["foo"] == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 @pytest.mark.parametrize("url", ["/protected1", "/protected2", "/protected3"])
@@ -68,7 +70,7 @@ def test_unsuccessful_claims_validation(app, url):
 
     response = test_client.get(url, headers=make_headers(access_token))
     assert response.get_json() == {"msg": "User claims verification failed"}
-    assert response.status_code == 400
+    assert response.status_code == HTTPStatus.BAD_REQUEST
 
 
 @pytest.mark.parametrize("url", ["/protected1", "/protected2", "/protected3"])
@@ -91,4 +93,4 @@ def test_claims_validation_custom_error(app, url):
 
     response = test_client.get(url, headers=make_headers(access_token))
     assert response.get_json() == {"msg": "claims failed for username"}
-    assert response.status_code == 404
+    assert response.status_code == HTTPStatus.NOT_FOUND

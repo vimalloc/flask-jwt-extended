@@ -28,6 +28,7 @@ from flask_jwt_extended.utils import decode_token, get_unverified_jwt_headers
 LocationType = str | Sequence | None
 
 _F = TypeVar("_F", bound=Callable[..., Any])
+_AUTH_HEADER_PART_COUNT = 2
 
 
 def _verify_token_is_fresh(jwt_header: dict, jwt_data: dict) -> None:
@@ -87,10 +88,10 @@ def verify_jwt_in_request(
         is in the request.
     """
     if request.method in config.exempt_methods and not optional:
-        g._jwt_extended_jwt = {}
-        g._jwt_extended_jwt_header = {}
-        g._jwt_extended_jwt_user = {"loaded_user": None}
-        g._jwt_extended_jwt_location = None
+        g._jwt_extended_jwt = {}  # noqa: SLF001
+        g._jwt_extended_jwt_header = {}  # noqa: SLF001
+        g._jwt_extended_jwt_user = {"loaded_user": None}  # noqa: SLF001
+        g._jwt_extended_jwt_location = None  # noqa: SLF001
         return None
 
     try:
@@ -105,18 +106,18 @@ def verify_jwt_in_request(
     except NoAuthorizationError:
         if not optional:
             raise
-        g._jwt_extended_jwt = {}
-        g._jwt_extended_jwt_header = {}
-        g._jwt_extended_jwt_user = {"loaded_user": None}
-        g._jwt_extended_jwt_location = None
+        g._jwt_extended_jwt = {}  # noqa: SLF001
+        g._jwt_extended_jwt_header = {}  # noqa: SLF001
+        g._jwt_extended_jwt_user = {"loaded_user": None}  # noqa: SLF001
+        g._jwt_extended_jwt_location = None  # noqa: SLF001
         return None
 
     # Save these at the very end so that they are only saved in the requet
     # context if the token is valid and all callbacks succeed
-    g._jwt_extended_jwt_user = _load_user(jwt_header, jwt_data)
-    g._jwt_extended_jwt_header = jwt_header
-    g._jwt_extended_jwt = jwt_data
-    g._jwt_extended_jwt_location = jwt_location
+    g._jwt_extended_jwt_user = _load_user(jwt_header, jwt_data)  # noqa: SLF001
+    g._jwt_extended_jwt_header = jwt_header  # noqa: SLF001
+    g._jwt_extended_jwt = jwt_data  # noqa: SLF001
+    g._jwt_extended_jwt_location = jwt_location  # noqa: SLF001
 
     return jwt_header, jwt_data
 
@@ -214,7 +215,7 @@ def _decode_jwt_from_headers() -> tuple[str, None]:
             raise NoAuthorizationError(msg)
 
         parts = jwt_headers[0].split()
-        if len(parts) != 2:
+        if len(parts) != _AUTH_HEADER_PART_COUNT:
             msg = (
                 f"Bad {header_name} header. "
                 f"Expected '{header_name}: {header_type} <JWT>'"

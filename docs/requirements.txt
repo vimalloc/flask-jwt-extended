@@ -1,2 +1,0 @@
-Sphinx
-Pallets-Sphinx-Themes

@@ -1,13 +1,50 @@
 repos:
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
-    hooks:
-      - id: ruff-check
-        args: [--fix]
-      - id: ruff-format
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+  - repo: local
     hooks:
       - id: fix-byte-order-marker
+        name: fix utf-8 byte order marker
+        entry: fix-byte-order-marker
+        language: system
+        types: [text]
+
       - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: trailing-whitespace-fixer
+        language: system
+        types: [text]
+
       - id: end-of-file-fixer
+        name: fix end of files
+        description: ensures that a file is either empty, or ends with one newline.
+        entry: end-of-file-fixer
+        language: system
+        types: [text]
+
+      - id: ruff-check
+        name: Ruff Check
+        entry: ruff check --fix
+        types: [python]
+        language: system
+
+      - id: ruff-format
+        name: Ruff Format
+        entry: ruff format
+        types: [python]
+        language: system
+
+      - id: zizmor
+        name: Zizmor
+        entry: zizmor --persona=auditor --collect=workflows .
+        pass_filenames: false
+        language: system
+
+      - id: actionlint
+        name: Action Lint
+        pass_filenames: false
+        language: system
+        entry: |
+          /bin/bash -c '''
+            if command -v actionlint >/dev/null 2>&1; then
+              actionlint -color
+            fi
+          '''

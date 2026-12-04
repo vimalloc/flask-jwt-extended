@@ -1,0 +1,69 @@
+[project]
+name = "Flask-JWT-Extended"
+keywords=["flask", "jwt", "json web token"]
+version = "4.7.4"
+license="MIT"
+license-files = ["LICENSE"]
+description="Extended JWT integration with Flask"
+readme = "README.md"
+authors = [
+    { name = "Lily Acadia Gilbert", email = "lily.gilbert@hey.com" }
+]
+requires-python = ">=3.11,<4"
+dependencies = [
+    "flask>=2.0,<4.0",
+    "pallets-sphinx-themes>=2.5.0",
+    "pyjwt>=2.11.0,<3.0",
+    "rust-just>=1.59.0",
+    "sphinx>=9.0.4",
+    "werkzeug>=0.14",
+]
+classifiers=[
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Flask",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Source = "https://github.com/vimalloc/flask-jwt-extended"
+Documentation = "https://flask-jwt-extended.readthedocs.io/en/stable/"
+Chat = "https://discord.gg/EJBsbFd"
+Donate = "https://github.com/sponsors/vimalloc"
+
+[project.optional-dependencies]
+asymmetric-crypto = [
+    "cryptography>=3.3.1",
+]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.18.0",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pre-commit-hooks>=6.0.0",
+    "pytest>=9.2.0",
+    "python-dateutil>=4.0.0",
+    "ruff>=0.17.6",
+    "types-python-dateutil>=2.9.0.20261122",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+source-include = ["tests/"]

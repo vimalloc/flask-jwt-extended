@@ -1,10 +1,9 @@
 """
 Static typing checks for the public decorators.
 
-These are verified by mypy (see the ``mypy`` tox env), which fails if a
-decorator starts erasing the type of the function it wraps (e.g. by being
-annotated as returning ``Any``). The runtime tests make sure the decorated
-objects keep behaving like the originals.
+These are verified by mypy, which fails if a decorator starts erasing the
+type of the function it wraps (e.g. by being annotated as returning ``Any``).
+The runtime tests make sure the decorated objects keep behaving like the originals.
 """
 
 from collections.abc import Callable, Coroutine

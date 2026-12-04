@@ -294,68 +294,33 @@ def _decode_jwt_from_json(refresh: bool) -> tuple[str, None]:
     return encoded_token, None
 
 
-def _decode_jwt_from_request(  # noqa: C901, PLR0912
+def _decode_jwt_from_request(
     locations: LocationType,
     fresh: bool,
     refresh: bool = False,
     verify_type: bool = True,
     skip_revocation_check: bool = False,
 ) -> tuple[dict, dict, str]:
-    # Figure out what locations to look for the JWT in this request
+
+    errors = []
+    decoded_token = None
+    locations = locations or config.token_location
     if isinstance(locations, str):
         locations = [locations]
 
-    if not locations:
-        locations = config.token_location
-
-    # Get the decode functions in the order specified by locations.
-    # Each entry in this list is a tuple (<location>, <encoded-token-function>)
-    get_encoded_token_functions = []
+    # Try to find the token from any specified locations. It only needs to exist in one
+    # location to be valid (not every location).
     for location in locations:
-        if location == "cookies":
-            get_encoded_token_functions.append(
-                (location, lambda: _decode_jwt_from_cookies(refresh))
-            )
-        elif location == "query_string":
-            get_encoded_token_functions.append(
-                (location, _decode_jwt_from_query_string)
-            )
-        elif location == "headers":
-            get_encoded_token_functions.append((location, _decode_jwt_from_headers))
-        elif location == "json":
-            get_encoded_token_functions.append(
-                (location, lambda: _decode_jwt_from_json(refresh))
-            )
-        else:
-            raise RuntimeError(f"'{location}' is not a valid location")
-
-    # Try to find the token from one of these locations. It only needs to exist
-    # in one place to be valid (not every location).
-    errors = []
-    decoded_token = None
-    for location, get_encoded_token_function in get_encoded_token_functions:
         try:
-            encoded_token, csrf_token = get_encoded_token_function()
-            decoded_token = decode_token(encoded_token, csrf_token)
-            jwt_location = location
-            jwt_header = get_unverified_jwt_headers(encoded_token)
+            decoded_token, jwt_header, jwt_location = _decode_token(location, refresh)
             break
         except NoAuthorizationError as e:
             errors.append(str(e))
 
-    # Do some work to make a helpful and human readable error message if no
-    # token was found in any of the expected locations.
     if not decoded_token:
-        if len(locations) > 1:
-            err_msg = "Missing JWT in {start_locs} or {end_locs} ({details})".format(
-                start_locs=", ".join(locations[:-1]),
-                end_locs=locations[-1],
-                details="; ".join(errors),
-            )
-            raise NoAuthorizationError(err_msg)
-        raise NoAuthorizationError(errors[0])
+        error_msg = _no_valid_token_msg(locations, errors)
+        raise NoAuthorizationError(error_msg)
 
-    # Additional verifications provided by this extension
     if verify_type:
         verify_token_type(decoded_token, refresh)
 
@@ -368,3 +333,35 @@ def _decode_jwt_from_request(  # noqa: C901, PLR0912
     custom_verification_for_token(jwt_header, decoded_token)
 
     return decoded_token, jwt_header, jwt_location
+
+
+def _decode_token(location: str, refresh: bool) -> tuple[dict, dict, str]:
+    decode_function = _get_decode_function(location, refresh)
+    encoded_token, csrf_token = decode_function()
+    decoded_token = decode_token(encoded_token, csrf_token)
+    jwt_header = get_unverified_jwt_headers(encoded_token)
+    return decoded_token, jwt_header, location
+
+
+def _get_decode_function(location: str, refresh: bool) -> Callable:
+    decode_functions = {
+        "cookies": lambda: _decode_jwt_from_cookies(refresh),
+        "headers": _decode_jwt_from_headers,
+        "json": lambda: _decode_jwt_from_json(refresh),
+        "query_string": _decode_jwt_from_query_string,
+    }
+
+    try:
+        return decode_functions[location]
+    except KeyError as e:
+        raise RuntimeError(f"'{e.args[0]}' is not a valid location") from e
+
+
+def _no_valid_token_msg(locations: Sequence[str], errors: list[str]) -> str:
+    if len(locations) == 1:
+        return errors[0]
+
+    return (
+        f"Missing JWT in {', '.join(locations[:-1])} or {locations[-1]} "
+        f"({'; '.join(errors)})"
+    )

@@ -122,7 +122,7 @@ def decode_token(
         Dictionary containing the payload of the JWT decoded JWT.
     """
     jwt_manager = get_jwt_manager()
-    return jwt_manager._decode_jwt_from_config(encoded_token, csrf_value, allow_expired)
+    return jwt_manager._decode_jwt_from_config(encoded_token, csrf_value, allow_expired)  # noqa: SLF001
 
 
 def create_access_token(
@@ -168,7 +168,7 @@ def create_access_token(
         An encoded access token
     """
     jwt_manager = get_jwt_manager()
-    return jwt_manager._encode_jwt_from_config(
+    return jwt_manager._encode_jwt_from_config(  # noqa: SLF001
         claims=additional_claims,
         expires_delta=expires_delta,
         fresh=fresh,
@@ -213,7 +213,7 @@ def create_refresh_token(
         An encoded refresh token
     """
     jwt_manager = get_jwt_manager()
-    return jwt_manager._encode_jwt_from_config(
+    return jwt_manager._encode_jwt_from_config(  # noqa: SLF001
         claims=additional_claims,
         expires_delta=expires_delta,
         fresh=False,

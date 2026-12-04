@@ -15,7 +15,7 @@ flask_version = importlib.metadata.version("flask")
 flask_version_tuple = tuple(map(int, flask_version.split(".")))
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     JWTManager(app)
@@ -157,7 +157,8 @@ def test_override_configs(app, delta_func):
         assert config.algorithm == "HS512"
         assert config.decode_algorithms == ["HS512", "HS256"]
 
-        assert config.cookie_max_age == 31540000
+        expected_cookie_max_age_seconds = 31_540_000
+        assert config.cookie_max_age == expected_cookie_max_age_seconds
 
         assert config.identity_claim_key == "foo"
 
@@ -206,9 +207,9 @@ def test_symmetric_secret_key(app):
         assert config.is_asymmetric is False
 
         with pytest.raises(RuntimeError):
-            config.encode_key
+            _ = config.encode_key
         with pytest.raises(RuntimeError):
-            config.decode_key
+            _ = config.decode_key
 
         app.secret_key = JWT_SECRET_KEY
         with app.test_request_context():
@@ -228,23 +229,23 @@ def test_default_with_asymmetric_secret_key(app):
 
         # If no key is entered, should raise an error
         with pytest.raises(RuntimeError):
-            config.encode_key
+            _ = config.encode_key
         with pytest.raises(RuntimeError):
-            config.decode_key
+            _ = config.decode_key
 
         # Make sure the secret key isn't being used for asymmetric stuff
         app.secret_key = "foobar"
         with pytest.raises(RuntimeError):
-            config.encode_key
+            _ = config.encode_key
         with pytest.raises(RuntimeError):
-            config.decode_key
+            _ = config.decode_key
 
         # Make sure the secret key isn't being used for asymmetric stuff
         app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
         with pytest.raises(RuntimeError):
-            config.encode_key
+            _ = config.encode_key
         with pytest.raises(RuntimeError):
-            config.decode_key
+            _ = config.decode_key
 
         app.config["JWT_PUBLIC_KEY"] = "foo2"
         app.config["JWT_PRIVATE_KEY"] = "bar2"
@@ -258,47 +259,47 @@ def test_invalid_config_options(app):
     with app.test_request_context():
         app.config["JWT_TOKEN_LOCATION"] = []
         with pytest.raises(RuntimeError):
-            config.token_location
+            _ = config.token_location
 
         app.config["JWT_TOKEN_LOCATION"] = "banana"
         with pytest.raises(RuntimeError):
-            config.token_location
+            _ = config.token_location
 
         app.config["JWT_TOKEN_LOCATION"] = 1
         with pytest.raises(RuntimeError):
-            config.token_location
+            _ = config.token_location
 
         app.config["JWT_TOKEN_LOCATION"] = {"location": "headers"}
         with pytest.raises(RuntimeError):
-            config.token_location
+            _ = config.token_location
 
         app.config["JWT_TOKEN_LOCATION"] = range(99)
         with pytest.raises(RuntimeError):
-            config.token_location
+            _ = config.token_location
 
         app.config["JWT_TOKEN_LOCATION"] = ["headers", "cookies", "banana"]
         with pytest.raises(RuntimeError):
-            config.token_location
+            _ = config.token_location
 
         app.config["JWT_HEADER_NAME"] = ""
         with app.test_request_context(), pytest.raises(RuntimeError):
-            config.header_name
+            _ = config.header_name
 
         app.config["JWT_ACCESS_TOKEN_EXPIRES"] = "banana"
         with pytest.raises(RuntimeError):
-            config.access_expires
+            _ = config.access_expires
 
         app.config["JWT_REFRESH_TOKEN_EXPIRES"] = "banana"
         with pytest.raises(RuntimeError):
-            config.refresh_expires
+            _ = config.refresh_expires
 
         app.config["JWT_ACCESS_TOKEN_EXPIRES"] = True
         with pytest.raises(RuntimeError):
-            config.access_expires
+            _ = config.access_expires
 
         app.config["JWT_REFRESH_TOKEN_EXPIRES"] = True
         with pytest.raises(RuntimeError):
-            config.refresh_expires
+            _ = config.refresh_expires
 
 
 def test_jwt_token_locations_config(app):

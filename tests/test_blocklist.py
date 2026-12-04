@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -10,7 +12,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY, get_jwt_manager, make_headers
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -57,7 +59,7 @@ def test_blocklisted_access_token_revocation_skip(app, blocklist_type):
         "/protected_skip_blocklist", headers=make_headers(access_token)
     )
     assert response.get_json() == {"foo": "bar"}
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 @pytest.mark.parametrize("blocklist_type", [["access"], ["refresh", "access"]])
@@ -78,7 +80,7 @@ def test_blocklisted_access_token_revocation_no_skip(app, blocklist_type):
         "/protected_noskip_blocklist", headers=make_headers(access_token)
     )
     assert response.get_json() == {"msg": "Token has been revoked"}
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
 
 
 @pytest.mark.parametrize("blocklist_type", [["access"], ["refresh", "access"]])
@@ -97,7 +99,7 @@ def test_non_blocklisted_access_token(app, blocklist_type):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json() == {"foo": "bar"}
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 @pytest.mark.parametrize("blocklist_type", [["access"], ["refresh", "access"]])
@@ -114,7 +116,7 @@ def test_blocklisted_access_token(app, blocklist_type):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json() == {"msg": "Token has been revoked"}
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
 
 
 @pytest.mark.parametrize("blocklist_type", [["refresh"], ["refresh", "access"]])
@@ -133,7 +135,7 @@ def test_non_blocklisted_refresh_token(app, blocklist_type):
         "/refresh_protected", headers=make_headers(refresh_token)
     )
     assert response.get_json() == {"foo": "bar"}
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 @pytest.mark.parametrize("blocklist_type", [["refresh"], ["refresh", "access"]])
@@ -152,7 +154,7 @@ def test_blocklisted_refresh_token(app, blocklist_type):
         "/refresh_protected", headers=make_headers(refresh_token)
     )
     assert response.get_json() == {"msg": "Token has been revoked"}
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
 
 
 def test_custom_blocklisted_message(app):
@@ -174,4 +176,4 @@ def test_custom_blocklisted_message(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json() == {"baz": "foo"}
-    assert response.status_code == 404
+    assert response.status_code == HTTPStatus.NOT_FOUND

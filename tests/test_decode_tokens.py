@@ -27,7 +27,7 @@ from flask_jwt_extended.exceptions import JWTDecodeError
 from tests.utils import JWT_SECRET_KEY, encode_token, get_jwt_manager
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -37,7 +37,7 @@ def app():
     return app
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def default_access_token(app):
     with app.test_request_context():
         return {
@@ -157,11 +157,12 @@ def test_never_expire_token(app):
 def test_nbf_token_in_future(app):
     date_in_future = datetime.now(UTC) + timedelta(seconds=30)
 
-    with pytest.raises(ImmatureSignatureError), app.test_request_context():
+    with app.test_request_context():
         access_token = create_access_token(
             "username", additional_claims={"nbf": date_in_future}
         )
-        decode_token(access_token)
+        with pytest.raises(ImmatureSignatureError):
+            decode_token(access_token)
 
     with app.test_request_context():
         app.config["JWT_DECODE_LEEWAY"] = 30
@@ -198,20 +199,20 @@ def test_encode_decode_callback_values(app, default_access_token):
     jwtM = get_jwt_manager(app)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
     with app.test_request_context():
-        assert jwtM._decode_key_callback({}, {}) == JWT_SECRET_KEY
-        assert jwtM._encode_key_callback({}) == JWT_SECRET_KEY
+        assert jwtM._decode_key_callback({}, {}) == JWT_SECRET_KEY  # noqa: SLF001
+        assert jwtM._encode_key_callback({}) == JWT_SECRET_KEY  # noqa: SLF001
 
     @jwtM.encode_key_loader
     def get_encode_key_1(identity):
         return "different secret"
 
-    assert jwtM._encode_key_callback("") == "different secret"
+    assert jwtM._encode_key_callback("") == "different secret"  # noqa: SLF001
 
     @jwtM.decode_key_loader
     def get_decode_key_1(jwt_header, jwt_data):
         return "different secret"
 
-    assert jwtM._decode_key_callback({}, {}) == "different secret"
+    assert jwtM._decode_key_callback({}, {}) == "different secret"  # noqa: SLF001
 
 
 def test_custom_encode_decode_key_callbacks(app, default_access_token):
@@ -223,12 +224,15 @@ def test_custom_encode_decode_key_callbacks(app, default_access_token):
         assert identity == "username"
         return JWT_SECRET_KEY + "foobar"
 
-    with pytest.raises(InvalidSignatureError), app.test_request_context():
+    with app.test_request_context():
         token = create_access_token("username")
-        decode_token(token)
-    with pytest.raises(InvalidSignatureError), app.test_request_context():
+        with pytest.raises(InvalidSignatureError):
+            decode_token(token)
+
+    with app.test_request_context():
         token = create_refresh_token("username")
-        decode_token(token)
+        with pytest.raises(InvalidSignatureError):
+            decode_token(token)
 
     @jwtM.decode_key_loader
     def get_decode_key_1(jwt_header, jwt_data):
@@ -316,9 +320,10 @@ def test_mismatch_iss(app, default_access_token):
     app.config["JWT_ENCODE_ISSUER"] = "foobar"
     app.config["JWT_DECODE_ISSUER"] = "baz"
 
-    with pytest.raises(InvalidIssuerError), app.test_request_context():
+    with app.test_request_context():
         invalid_token = create_access_token("username")
-        decode_token(invalid_token)
+        with pytest.raises(InvalidIssuerError):
+            decode_token(invalid_token)
 
 
 def test_valid_decode_iss(app, default_access_token):
@@ -367,10 +372,9 @@ def test_token_expires_time(app):
         access_timestamp = decode_token(access_token)["exp"]
         refresh_timestamp = decode_token(refresh_token)["exp"]
 
-        # <  2 for a little bit of leeway from when we calculated now vs when
-        # the tokens are created
-        assert (access_timestamp - (now_timestamp + 3600)) < 2
-        assert (refresh_timestamp - (now_timestamp + 7200)) < 2
+        creation_tolerance_seconds = 2
+        assert (access_timestamp - (now_timestamp + 3600)) < creation_tolerance_seconds
+        assert (refresh_timestamp - (now_timestamp + 7200)) < creation_tolerance_seconds
 
 
 def test_nbf_is_present_by_default(app):

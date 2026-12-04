@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -49,7 +51,7 @@ twIDAQAB
 """
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -76,11 +78,11 @@ def test_asymmetric_cropto(app):
     # Ensure the symmetric token does not work now
     access_headers = {"Authorization": f"Bearer {hs256_token}"}
     response = test_client.get("/protected", headers=access_headers)
-    assert response.status_code == 422
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
     assert response.get_json() == {"msg": "The specified alg value is not allowed"}
 
     # Ensure the asymmetric token does work
     access_headers = {"Authorization": f"Bearer {rs256_token}"}
     response = test_client.get("/protected", headers=access_headers)
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "bar"}

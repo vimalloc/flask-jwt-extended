@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -11,7 +13,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY, get_jwt_manager, make_headers
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -59,7 +61,7 @@ def test_load_valid_user(app, url):
         access_token = create_access_token("username")
 
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
     assert response.get_json() == {"foo": "username"}
 
 
@@ -76,7 +78,7 @@ def test_load_invalid_user(app, url):
         access_token = create_access_token("username")
 
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": "Error loading the user username"}
 
 
@@ -99,5 +101,5 @@ def test_custom_user_lookup_errors(app, url):
         access_token = create_access_token("username")
 
     response = test_client.get(url, headers=make_headers(access_token))
-    assert response.status_code == 201
+    assert response.status_code == HTTPStatus.CREATED
     assert response.get_json() == {"foo": "bar"}

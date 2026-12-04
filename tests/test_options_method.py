@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask
 
@@ -10,7 +12,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -42,13 +44,13 @@ def app():
 
 def test_access_jwt_required_enpoint(app):
     res = app.test_client().options("/jwt_required")
-    assert res.status_code == 200
+    assert res.status_code == HTTPStatus.OK
     assert res.data == b"ok"
 
 
 def test_access_jwt_optional_endpoint_without_token(app):
     res = app.test_client().options("/jwt_optional")
-    assert res.status_code == 200
+    assert res.status_code == HTTPStatus.OK
     assert res.data == b"none"
 
 
@@ -59,17 +61,17 @@ def test_access_jwt_optional_endpoint_with_token(app):
     res = app.test_client().options(
         "/jwt_optional", headers={"Authorization": f"Bearer {token}"}
     )
-    assert res.status_code == 200
+    assert res.status_code == HTTPStatus.OK
     assert res.data == b"test_user"
 
 
 def test_access_jwt_refresh_token_required_enpoint(app):
     res = app.test_client().options("/jwt_refresh_token_required")
-    assert res.status_code == 200
+    assert res.status_code == HTTPStatus.OK
     assert res.data == b"ok"
 
 
 def test_access_fresh_jwt_required_enpoint(app):
     res = app.test_client().options("/fresh_jwt_required")
-    assert res.status_code == 200
+    assert res.status_code == HTTPStatus.OK
     assert res.data == b"ok"

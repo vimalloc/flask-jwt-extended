@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -11,7 +13,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -33,7 +35,7 @@ def app():
     return app
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app_with_locations():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -64,7 +66,7 @@ def test_header_access(app, app_with_locations):
 
         access_headers = {"Authorization": f"Bearer {access_token}"}
         response = test_client.get("/protected", headers=access_headers)
-        assert response.status_code == 200
+        assert response.status_code == HTTPStatus.OK
         assert response.get_json() == {"foo": "bar", "location": "headers"}
 
 
@@ -73,7 +75,7 @@ def test_cookie_access(app, app_with_locations):
         test_client = test_app.test_client()
         test_client.get("/cookie_login")
         response = test_client.get("/protected")
-        assert response.status_code == 200
+        assert response.status_code == HTTPStatus.OK
         assert response.get_json() == {"foo": "bar", "location": "cookies"}
 
 
@@ -85,7 +87,7 @@ def test_query_string_access(app, app_with_locations):
 
         url = f"/protected?jwt={access_token}"
         response = test_client.get(url)
-        assert response.status_code == 200
+        assert response.status_code == HTTPStatus.OK
         assert response.get_json() == {"foo": "bar", "location": "query_string"}
 
 
@@ -96,7 +98,7 @@ def test_json_access(app, app_with_locations):
             access_token = create_access_token("username")
         data = {"access_token": access_token}
         response = test_client.post("/protected", json=data)
-        assert response.status_code == 200
+        assert response.status_code == HTTPStatus.OK
         assert response.get_json() == {"foo": "bar", "location": "json"}
 
 
@@ -125,7 +127,7 @@ def test_no_jwt_in_request(app, options):
     app.config["JWT_TOKEN_LOCATION"] = token_locations
     test_client = app.test_client()
     response = test_client.get("/protected")
-    assert response.status_code == 401
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.get_json() == {"msg": expected_err}
 
 

@@ -34,8 +34,6 @@ ignore = [
     "S106",
     # Style preferences this codebase does not follow
     "ICN001",  # `import datetime` instead of `import datetime as dt`
-    "PLR2004", # literal values in comparisons
-    "PT003",   # explicit @pytest.fixture(scope="function")
     "TRY300",  # `return` inside `try`
     "TRY301",  # `raise` inside `try`
     # Plain TODO comments (without author or issue link) are allowed
@@ -45,20 +43,17 @@ ignore = [
 ]
 
 [lint.per-file-ignores]
-# Package modules share JWTManager's private callbacks and g._jwt_extended_* slots
-"flask_jwt_extended/**" = ["SLF001"]
 "tests/**" = [
-    "S101",    # pytest uses bare asserts
-    "SLF001",  # tests inspect internals
-    "B018",    # bare expressions force LocalProxy evaluation
+    "S101",    # pytest rewrites bare asserts for failure diagnostics
     "C901",    # fixtures define many nested routes
     "PLR0915", # fixtures define many nested routes
     "N806",    # `jwtM` locals
-    "PT012",   # token creation and decoding share a pytest.raises block
 ]
 "examples/**" = [
     "INP001", # standalone scripts, not a package
-    "S",      # demo code: hardcoded secrets, local-only HTTP settings
+    "S104",  # demo server listens on all interfaces
+    "S113",  # demo HTTP requests omit timeouts
+    "S501",  # demo OIDC requests disable certificate verification
 ]
 "setup.py" = ["PTH"]
 "docs/conf.py" = [

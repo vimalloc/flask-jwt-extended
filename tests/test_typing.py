@@ -8,6 +8,7 @@ objects keep behaving like the originals.
 """
 
 from collections.abc import Callable, Coroutine
+from http import HTTPStatus
 from typing import TYPE_CHECKING, Any
 
 from flask import Flask, Response
@@ -120,14 +121,14 @@ def test_loaders_preserve_function_types() -> None:
     assert additional_headers(1) == {"kid": "1"}
     assert decode_key({}, {}) == "decode-key"
     assert encode_key(1) == "encode-key"
-    assert expired_token({}, {}).status_code == 401
-    assert invalid_token("bad").status_code == 422
-    assert needs_fresh_token({}, {}).status_code == 401
-    assert revoked_token({}, {}).status_code == 401
+    assert expired_token({}, {}).status_code == HTTPStatus.UNAUTHORIZED
+    assert invalid_token("bad").status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+    assert needs_fresh_token({}, {}).status_code == HTTPStatus.UNAUTHORIZED
+    assert revoked_token({}, {}).status_code == HTTPStatus.UNAUTHORIZED
     assert in_blocklist({}, {}) is False
-    assert verification_failed({}, {}).status_code == 400
+    assert verification_failed({}, {}).status_code == HTTPStatus.BAD_REQUEST
     assert verify_token({}, {}) is True
-    assert unauthorized("missing").status_code == 401
+    assert unauthorized("missing").status_code == HTTPStatus.UNAUTHORIZED
     assert identity(1) == "1"
     assert user_lookup({}, {}) == 1
-    assert user_lookup_error({}, {}).status_code == 401
+    assert user_lookup_error({}, {}).status_code == HTTPStatus.UNAUTHORIZED

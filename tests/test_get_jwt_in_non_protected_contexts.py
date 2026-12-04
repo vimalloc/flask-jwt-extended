@@ -11,7 +11,7 @@ from flask_jwt_extended import (
 )
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     JWTManager(app)
@@ -35,7 +35,7 @@ def test_get_jwt_identity_in_non_protected_route(app):
 
 def test_current_user_in_non_protected_route(app):
     with app.test_request_context(), pytest.raises(RuntimeError):
-        current_user.foo
+        _ = current_user.foo
 
 
 def test_get_current_user_in_non_protected_route(app):

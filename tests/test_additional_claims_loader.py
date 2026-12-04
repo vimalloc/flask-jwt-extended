@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 import pytest
 from flask import Flask, jsonify
 
@@ -12,7 +14,7 @@ from flask_jwt_extended import (
 from tests.utils import JWT_SECRET_KEY, get_jwt_manager, make_headers
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture
 def app():
     app = Flask(__name__)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
@@ -44,7 +46,7 @@ def test_additional_claims_in_access_token(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json()["foo"] == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_non_serializable_claims(app):
@@ -84,7 +86,7 @@ def test_token_from_complex_object(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json()["username"] == "username"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_additional_claims_in_refresh_token(app):
@@ -100,7 +102,7 @@ def test_additional_claims_in_refresh_token(app):
     test_client = app.test_client()
     response = test_client.get("/protected2", headers=make_headers(refresh_token))
     assert response.get_json()["foo"] == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_additional_claims_in_refresh_token_specified_at_creation(app):
@@ -112,7 +114,7 @@ def test_additional_claims_in_refresh_token_specified_at_creation(app):
     test_client = app.test_client()
     response = test_client.get("/protected2", headers=make_headers(refresh_token))
     assert response.get_json()["foo"] == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_additional_claims_in_access_token_specified_at_creation(app):
@@ -122,7 +124,7 @@ def test_additional_claims_in_access_token_specified_at_creation(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json()["foo"] == "bar"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_addition_claims_merge(app):
@@ -139,7 +141,7 @@ def test_addition_claims_merge(app):
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json()["foo"] == "bar"
     assert response.get_json()["default"] == "value"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK
 
 
 def test_addition_claims_merge_tie_goes_to_create_access_token(app):
@@ -157,4 +159,4 @@ def test_addition_claims_merge_tie_goes_to_create_access_token(app):
     test_client = app.test_client()
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json()["default"] == "foo"
-    assert response.status_code == 200
+    assert response.status_code == HTTPStatus.OK

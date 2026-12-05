@@ -196,30 +196,30 @@ def test_get_jti(app, default_access_token):
 
 
 def test_encode_decode_callback_values(app, default_access_token):
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
     with app.test_request_context():
-        assert jwtM._decode_key_callback({}, {}) == JWT_SECRET_KEY  # noqa: SLF001
-        assert jwtM._encode_key_callback({}) == JWT_SECRET_KEY  # noqa: SLF001
+        assert jwt_manager._decode_key_callback({}, {}) == JWT_SECRET_KEY  # noqa: SLF001
+        assert jwt_manager._encode_key_callback({}) == JWT_SECRET_KEY  # noqa: SLF001
 
-    @jwtM.encode_key_loader
+    @jwt_manager.encode_key_loader
     def get_encode_key_1(identity):
         return "different secret"
 
-    assert jwtM._encode_key_callback("") == "different secret"  # noqa: SLF001
+    assert jwt_manager._encode_key_callback("") == "different secret"  # noqa: SLF001
 
-    @jwtM.decode_key_loader
+    @jwt_manager.decode_key_loader
     def get_decode_key_1(jwt_header, jwt_data):
         return "different secret"
 
-    assert jwtM._decode_key_callback({}, {}) == "different secret"  # noqa: SLF001
+    assert jwt_manager._decode_key_callback({}, {}) == "different secret"  # noqa: SLF001
 
 
 def test_custom_encode_decode_key_callbacks(app, default_access_token):
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
     app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
 
-    @jwtM.encode_key_loader
+    @jwt_manager.encode_key_loader
     def get_encode_key_1(identity):
         assert identity == "username"
         return JWT_SECRET_KEY + "foobar"
@@ -234,7 +234,7 @@ def test_custom_encode_decode_key_callbacks(app, default_access_token):
         with pytest.raises(InvalidSignatureError):
             decode_token(token)
 
-    @jwtM.decode_key_loader
+    @jwt_manager.decode_key_loader
     def get_decode_key_1(jwt_header, jwt_data):
         assert jwt_header["alg"] == "HS256"
         assert jwt_data["sub"] == "username"

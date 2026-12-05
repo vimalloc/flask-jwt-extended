@@ -7,16 +7,16 @@ annotated as returning ``Any``). The runtime tests make sure the decorated
 objects keep behaving like the originals.
 """
 
-from collections.abc import Callable, Coroutine
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from flask import Flask, Response
 
 from flask_jwt_extended import JWTManager, jwt_required
 
 if TYPE_CHECKING:
-    from typing import assert_type
+    from collections.abc import Callable, Coroutine
+    from typing import Any, assert_type
 
 
 def test_jwt_required_preserves_function_types() -> None:

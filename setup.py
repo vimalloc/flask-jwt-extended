@@ -1,14 +1,11 @@
 import re
+from pathlib import Path
 
 from setuptools import setup
 
-with open("flask_jwt_extended/__init__.py", encoding="utf-8") as f:
-    version = re.search(r"__version__ = \"(.+)\"", f.read()).group(1)
-
-
-with open("README.md") as f:
-    long_description = f.read()
-
+version_source = Path("flask_jwt_extended/__init__.py").read_text(encoding="utf-8")
+version = re.search(r"__version__ = \"(.+)\"", version_source).group(1)
+long_description = Path("README.md").read_text(encoding="utf-8")
 
 setup(
     name="Flask-JWT-Extended",
@@ -30,9 +27,6 @@ setup(
     install_requires=[
         "Werkzeug>=0.14",  # Needed for SameSite cookie functionality
         "Flask>=2.0,<4.0",
-        # `flask_jwt_extended/tokens.py` imports `Options` from `jwt.types`,
-        # which was first added in PyJWT 2.11.0. Earlier 2.x releases parse
-        # the import-time `from jwt.types import Options` as an ImportError.
         "PyJWT>=2.11.0,<3.0",
     ],
     extras_require={"asymmetric_crypto": ["cryptography>=3.3.1"]},

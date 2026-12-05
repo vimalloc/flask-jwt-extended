@@ -80,7 +80,7 @@ def test_jwt_required(app):
 
 
 def test_fresh_jwt_required(app):
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
     url = "/fresh_protected"
 
     test_client = app.test_client()
@@ -120,7 +120,7 @@ def test_fresh_jwt_required(app):
     assert response.get_json() == {"msg": "Only non-refresh tokens are allowed"}
 
     # Test with custom response
-    @jwtM.needs_fresh_token_loader
+    @jwt_manager.needs_fresh_token_loader
     def custom_response(jwt_header, jwt_data):
         assert jwt_header["alg"] == "HS256"
         assert jwt_data["sub"] == "username"
@@ -294,7 +294,7 @@ def test_override_jwt_location(app):
 
 def test_invalid_jwt(app):
     url = "/protected"
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
     test_client = app.test_client()
     invalid_token = "aaaaa.bbbbb.ccccc"
 
@@ -304,7 +304,7 @@ def test_invalid_jwt(app):
     assert response.get_json() == {"msg": "Invalid header padding"}
 
     # Test custom response
-    @jwtM.invalid_token_loader
+    @jwt_manager.invalid_token_loader
     def custom_response(err_str):
         return jsonify(msg="foobar"), 201
 
@@ -382,7 +382,7 @@ def test_malformed_token(app):
 @pytest.mark.parametrize("delta_func", [timedelta, relativedelta])
 def test_expired_token(app, delta_func):
     url = "/protected"
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
     test_client = app.test_client()
     with app.test_request_context():
         token = create_access_token("username", expires_delta=delta_func(minutes=-1))
@@ -393,7 +393,7 @@ def test_expired_token(app, delta_func):
     assert response.get_json() == {"msg": "Token has expired"}
 
     # Test new custom response
-    @jwtM.expired_token_loader
+    @jwt_manager.expired_token_loader
     def custom_response(expired_jwt_header, expired_jwt_data):
         assert expired_jwt_header["alg"] == "HS256"
         assert expired_jwt_data["sub"] == "username"
@@ -406,9 +406,9 @@ def test_expired_token(app, delta_func):
 
 
 def test_expired_token_via_decode_token(app):
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
 
-    @jwtM.expired_token_loader
+    @jwt_manager.expired_token_loader
     def depreciated_custom_response(expired_jwt_header, expired_jwt_data):
         assert expired_jwt_header["alg"] == "HS256"
         assert expired_jwt_data["sub"] == "username"
@@ -428,7 +428,7 @@ def test_expired_token_via_decode_token(app):
 
 def test_no_token(app):
     url = "/protected"
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
     test_client = app.test_client()
 
     # Test default response
@@ -437,7 +437,7 @@ def test_no_token(app):
     assert response.get_json() == {"msg": "Missing Authorization Header"}
 
     # Test custom response
-    @jwtM.unauthorized_loader
+    @jwt_manager.unauthorized_loader
     def custom_response(err_str):
         return jsonify(msg="foobar"), 201
 

@@ -1,6 +1,6 @@
-import os
 import re
 import sys
+from pathlib import Path
 
 # flask-jwt-extended documentation build configuration file, created by
 # sphinx-quickstart on Thu Oct  6 13:07:36 2016.
@@ -16,14 +16,12 @@ import sys
 
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
+# documentation root, use Path.resolve() to make it absolute.
 
-
-sys.path.insert(0, os.path.abspath("../../.."))
-sys.path.insert(0, os.path.abspath(".."))
-sys.path.insert(0, os.path.abspath("../flask_jwt_extended/"))
-sys.path.append(os.path.join(os.path.dirname(__file__), "_themes"))
+sys.path.insert(0, str(Path("../../..").resolve()))
+sys.path.insert(0, str(Path("..").resolve()))
+sys.path.insert(0, str(Path("../flask_jwt_extended").resolve()))
+sys.path.append(str(Path(__file__).parent / "_themes"))
 
 # -- General configuration ------------------------------------------------
 
@@ -67,8 +65,8 @@ author = "Lily Acadia Gilbert"
 # |version| and |release|, also used in various other places throughout the
 # built documents.
 #
-with open("../flask_jwt_extended/__init__.py", encoding="utf-8") as f:
-    package_version = re.search(r"__version__ = \"(.+)\"", f.read()).group(1)
+version_source = Path("../flask_jwt_extended/__init__.py").read_text(encoding="utf-8")
+package_version = re.search(r"__version__ = \"(.+)\"", version_source).group(1)
 version = package_version
 release = package_version
 

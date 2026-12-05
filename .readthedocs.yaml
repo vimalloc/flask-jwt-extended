@@ -19,8 +19,9 @@ formats:
   - pdf
   - epub
 
-# Insure all the requirements are installed
+# Install the documentation tools and this checkout for autodoc
 python:
   install:
-    - requirements: requirements.txt
     - requirements: docs/requirements.txt
+    - method: pip
+      path: .

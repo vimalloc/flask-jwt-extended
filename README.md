@@ -49,27 +49,16 @@ documentation builds, and style guide are adhered to
 tox
 ```
 
-A subset of checks can also be ran by adding an argument to tox. The available
-arguments are:
-
--   py310, py311, py312, py313, py314, pypy3.11
-    -   Run unit tests on the given python version
--   mypy
-    -   Run mypy type checking
--   coverage
-    -   Run a code coverage check
--   docs
-    -   Ensure documentation builds and there are no broken links
--   style
-    -   Ensure style guide is adhered to
+Run `tox list` for the full list of environments. To run the unit tests with
+your current supported Python version, use this command.
 
 ```bash
-tox -e py38
+tox -e py
 ```
 
 We also require features to be well documented. You can generate a local copy
-of the documentation by going to the `docs` directory and running:
+of the documentation with `tox -e docs` and open `.tox/docs/tmp/html/index.html`.
+Run `tox -e docs-linkcheck` to check external links.
 
-```bash
-make clean && make html && open _build/html/index.html
-```
+`requirements.txt` pins contributor tools, `setup.py` defines runtime dependency
+ranges, and `tox.ini` defines test dependencies and CI compatibility constraints.

@@ -266,7 +266,7 @@ def _decode_jwt_from_query_string() -> tuple[str, None]:
 
     value = request.args.get(param_name)
     if not value:
-        raise NoAuthorizationError(f"Missing '{param_name}' query paramater")
+        raise NoAuthorizationError(f"Missing '{param_name}' query parameter")
 
     if not value.startswith(prefix):
         raise InvalidQueryParamError(

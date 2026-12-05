@@ -86,7 +86,7 @@ def test_custom_body_key(app):
 
 def test_missing_keys(app):
     test_client = app.test_client()
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
     headers = {"content-type": "application/json"}
 
     # Ensure 'default' no json response
@@ -95,7 +95,7 @@ def test_missing_keys(app):
     assert response.get_json() == {"msg": 'Missing "access_token" key in json data.'}
 
     # Test custom no json response
-    @jwtM.unauthorized_loader
+    @jwt_manager.unauthorized_loader
     def custom_response(err_str):
         return jsonify(foo="bar"), 201
 

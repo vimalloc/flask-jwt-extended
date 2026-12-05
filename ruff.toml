@@ -25,16 +25,11 @@ ignore = [
     "TRY003",
     "EM101",
     "EM102",
-    # Moving imports into TYPE_CHECKING blocks changes what is imported at runtime
-    "TC001",
-    "TC002",
-    "TC003",
     # Flags any name containing "token" or "password", e.g. token_type="access"
     "S105",
     "S106",
     # Style preferences this codebase does not follow
     "ICN001",  # `import datetime` instead of `import datetime as dt`
-    "TRY300",  # `return` inside `try`
     "TRY301",  # `raise` inside `try`
     # Plain TODO comments (without author or issue link) are allowed
     "TD002",
@@ -47,7 +42,6 @@ ignore = [
     "S101",    # pytest rewrites bare asserts for failure diagnostics
     "C901",    # fixtures define many nested routes
     "PLR0915", # fixtures define many nested routes
-    "N806",    # `jwtM` locals
 ]
 "examples/**" = [
     "INP001", # standalone scripts, not a package
@@ -55,9 +49,7 @@ ignore = [
     "S113",  # demo HTTP requests omit timeouts
     "S501",  # demo OIDC requests disable certificate verification
 ]
-"setup.py" = ["PTH"]
 "docs/conf.py" = [
     "INP001", # Sphinx configuration, not a package
     "ERA001", # commented-out options from the Sphinx template
-    "PTH",    # Sphinx template uses os.path
 ]

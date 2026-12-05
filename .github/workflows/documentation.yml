@@ -32,5 +32,8 @@ jobs:
       - name: Set up Python
         run: uv python install
 
-      - name: Check Documentation
-        run: uv run just check_docs
+      - name: Build HTML documentation
+        run: uv run just build_docs
+
+      - name: Check external links
+        run: uv run just check_docs_links

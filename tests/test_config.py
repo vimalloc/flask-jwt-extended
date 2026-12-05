@@ -282,7 +282,10 @@ def test_invalid_config_options(app):
             _ = config.token_location
 
         app.config["JWT_HEADER_NAME"] = ""
-        with app.test_request_context(), pytest.raises(RuntimeError):
+        with (
+            app.test_request_context(),
+            pytest.raises(RuntimeError, match=r"^JWT_HEADER_NAME cannot be empty$"),
+        ):
             _ = config.header_name
 
         app.config["JWT_ACCESS_TOKEN_EXPIRES"] = "banana"

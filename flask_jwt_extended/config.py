@@ -72,7 +72,7 @@ class _Config:
     def header_name(self) -> str:
         name = current_app.config["JWT_HEADER_NAME"]
         if not name:
-            raise RuntimeError("JWT_ACCESS_HEADER_NAME cannot be empty")
+            raise RuntimeError("JWT_HEADER_NAME cannot be empty")
         return name
 
     @property

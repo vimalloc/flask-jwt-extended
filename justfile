@@ -3,16 +3,13 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 install:
   uv sync --locked --all-extras
 
-[working-directory('docs')]
 build_docs: install
-  make clean
-  make html
-  open _build/html/index.html
+  uv run --locked sphinx-build -n -W -b html docs docs/_build/html
 
-[working-directory('docs')]
-check_docs: install
-  make dummy
-  make linkcheck
+check_docs_links: install
+  uv run --locked sphinx-build -W -b linkcheck docs docs/_build/linkcheck
+
+check_docs: build_docs check_docs_links
 
 coverage: install
   uv run coverage run --source flask_jwt_extended -m pytest -qq tests/

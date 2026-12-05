@@ -1,5 +1,5 @@
-import os
 import sys
+from pathlib import Path
 
 from flask_jwt_extended import __version__ as flask_jwt_extended_version
 
@@ -17,14 +17,12 @@ from flask_jwt_extended import __version__ as flask_jwt_extended_version
 
 # If extensions (or modules to document with autodoc) are in another directory,
 # add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
+# documentation root, use Path.resolve() to make it absolute.
 
-
-sys.path.insert(0, os.path.abspath("../../.."))
-sys.path.insert(0, os.path.abspath(".."))
-sys.path.insert(0, os.path.abspath("../flask_jwt_extended/"))
-sys.path.append(os.path.join(os.path.dirname(__file__), "_themes"))
+sys.path.insert(0, str(Path("../../..").resolve()))
+sys.path.insert(0, str(Path("..").resolve()))
+sys.path.insert(0, str(Path("../flask_jwt_extended").resolve()))
+sys.path.append(str(Path(__file__).parent / "_themes"))
 
 # -- General configuration ------------------------------------------------
 

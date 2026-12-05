@@ -80,7 +80,7 @@ def test_custom_query_paramater(app):
 
 def test_missing_query_paramater(app):
     test_client = app.test_client()
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
 
     with app.test_request_context():
         access_token = create_access_token("username")
@@ -97,7 +97,7 @@ def test_missing_query_paramater(app):
     assert response.get_json() == {"msg": "Missing 'jwt' query paramater"}
 
     # Test custom response works
-    @jwtM.unauthorized_loader
+    @jwt_manager.unauthorized_loader
     def custom_response(err_str):
         return jsonify(foo="bar"), 201
 

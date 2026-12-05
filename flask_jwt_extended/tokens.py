@@ -3,13 +3,15 @@ from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
 from hmac import compare_digest
 from json import JSONEncoder
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import jwt
-from jwt.types import Options
 
 from flask_jwt_extended.exceptions import CSRFError, JWTDecodeError
 from flask_jwt_extended.typing import ExpiresDelta, Fresh
+
+if TYPE_CHECKING:
+    from jwt.types import Options
 
 
 def _encode_jwt(

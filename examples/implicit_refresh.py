@@ -1,3 +1,4 @@
+from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 
 from flask import Flask, jsonify
@@ -36,17 +37,15 @@ def refresh_expiring_jwts(response):
     ):
         return response
 
-    try:
+    # Leave the response as is if there is no valid JWT.
+    with suppress(RuntimeError, KeyError):
         exp_timestamp = get_jwt()["exp"]
         now = datetime.now(UTC)
         target_timestamp = datetime.timestamp(now + timedelta(minutes=30))
         if target_timestamp > exp_timestamp:
             access_token = create_access_token(identity=get_jwt_identity())
             set_access_cookies(response, access_token)
-        return response
-    except (RuntimeError, KeyError):
-        # Case where there is not a valid JWT. Just return the original response
-        return response
+    return response
 
 
 @app.route("/login", methods=["POST"])

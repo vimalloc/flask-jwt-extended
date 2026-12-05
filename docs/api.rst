@@ -35,6 +35,7 @@ Utilities
 .. autofunction:: get_jwt
 .. autofunction:: get_jwt_header
 .. autofunction:: get_jwt_identity
+.. autofunction:: get_jwt_request_location
 .. autofunction:: get_unverified_jwt_headers
 .. autofunction:: set_access_cookies
 .. autofunction:: set_refresh_cookies

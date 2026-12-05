@@ -28,5 +28,8 @@ jobs:
       - name: Install Dependencies
         run: pip install tox
 
-      - name: Check Documentation
+      - name: Build HTML documentation
         run: tox -e docs
+
+      - name: Check external links
+        run: tox -e docs-linkcheck

@@ -22,7 +22,7 @@ def app():
     return app
 
 
-def test_default_query_paramater(app):
+def test_default_query_parameter(app):
     test_client = app.test_client()
 
     with app.test_request_context():
@@ -58,18 +58,18 @@ def test_query_string_value_prefix(app):
     assert response.get_json() == {"msg": error_msg}
 
 
-def test_custom_query_paramater(app):
+def test_custom_query_parameter(app):
     app.config["JWT_QUERY_STRING_NAME"] = "foo"
     test_client = app.test_client()
 
     with app.test_request_context():
         access_token = create_access_token("username")
 
-    # Ensure 'default' query paramaters no longer work
+    # Ensure 'default' query parameters no longer work
     url = f"/protected?jwt={access_token}"
     response = test_client.get(url)
     assert response.status_code == HTTPStatus.UNAUTHORIZED
-    assert response.get_json() == {"msg": "Missing 'foo' query paramater"}
+    assert response.get_json() == {"msg": "Missing 'foo' query parameter"}
 
     # Ensure new query_string does work
     url = f"/protected?foo={access_token}"
@@ -78,29 +78,29 @@ def test_custom_query_paramater(app):
     assert response.get_json() == {"foo": "bar"}
 
 
-def test_missing_query_paramater(app):
+def test_missing_query_parameter(app):
     test_client = app.test_client()
     jwtM = get_jwt_manager(app)
 
     with app.test_request_context():
         access_token = create_access_token("username")
 
-    # Ensure no query paramaters doesn't give a response
+    # Ensure omitting the query parameter returns an error
     response = test_client.get("/protected")
     assert response.status_code == HTTPStatus.UNAUTHORIZED
-    assert response.get_json() == {"msg": "Missing 'jwt' query paramater"}
+    assert response.get_json() == {"msg": "Missing 'jwt' query parameter"}
 
     # Ensure headers don't work
     access_headers = {"Authorization": f"Bearer {access_token}"}
     response = test_client.get("/protected", headers=access_headers)
     assert response.status_code == HTTPStatus.UNAUTHORIZED
-    assert response.get_json() == {"msg": "Missing 'jwt' query paramater"}
+    assert response.get_json() == {"msg": "Missing 'jwt' query parameter"}
 
     # Test custom response works
     @jwtM.unauthorized_loader
     def custom_response(err_str):
-        return jsonify(foo="bar"), 201
+        return jsonify(msg=err_str), 201
 
     response = test_client.get("/protected")
     assert response.status_code == HTTPStatus.CREATED
-    assert response.get_json() == {"foo": "bar"}
+    assert response.get_json() == {"msg": "Missing 'jwt' query parameter"}

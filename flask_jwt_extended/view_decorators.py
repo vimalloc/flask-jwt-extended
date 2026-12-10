@@ -285,11 +285,16 @@ def _decode_jwt_from_json(refresh: bool) -> tuple[str, None]:
     token_key = config.refresh_json_key if refresh else config.json_key
 
     try:
-        encoded_token = request.json and request.json.get(token_key, None)
-        if not encoded_token:
-            raise BadRequest
+        json_data = request.json
     except BadRequest:
-        raise NoAuthorizationError(f'Missing "{token_key}" key in json data.') from None
+        json_data = None
+
+    # The body may be any JSON value (a list, a string, a number...), not only
+    # an object. Treat anything that is not an object as "no token here" so the
+    # other token locations are still tried.
+    encoded_token = json_data.get(token_key) if isinstance(json_data, dict) else None
+    if not encoded_token:
+        raise NoAuthorizationError(f'Missing "{token_key}" key in json data.')
 
     return encoded_token, None
 

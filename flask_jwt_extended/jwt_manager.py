@@ -501,11 +501,15 @@ class JWTManager:
         expires_delta: ExpiresDelta | None = None,
         headers=None,
     ) -> str:
-        header_overrides = self._jwt_additional_header_callback(identity)
+        # Copy what the loaders return before merging in the per-token values.
+        # A loader may return a dict it keeps (for example a cached result),
+        # and updating that dict in place would carry one token's claims or
+        # headers into every later token.
+        header_overrides = dict(self._jwt_additional_header_callback(identity) or {})
         if headers is not None:
             header_overrides.update(headers)
 
-        claim_overrides = self._user_claims_callback(identity)
+        claim_overrides = dict(self._user_claims_callback(identity) or {})
         if claims is not None:
             claim_overrides.update(claims)
 

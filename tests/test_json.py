@@ -104,6 +104,45 @@ def test_missing_keys(app):
     assert response.get_json() == {"foo": "bar"}
 
 
+@pytest.mark.parametrize("body", [[1, 2], "token", 1, 1.5, True])
+def test_non_object_json_body(app, body):
+    test_client = app.test_client()
+
+    response = test_client.post("/protected", json=body)
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.get_json() == {"msg": 'Missing "access_token" key in json data.'}
+
+
+def test_non_object_json_body_falls_back_to_other_locations():
+    app = Flask(__name__)
+    app.config["JWT_SECRET_KEY"] = JWT_SECRET_KEY
+    app.config["JWT_TOKEN_LOCATION"] = ["json", "headers"]
+    JWTManager(app)
+
+    @app.route("/protected", methods=["POST"])
+    @jwt_required()
+    def access_protected():
+        return jsonify(foo="bar")
+
+    @app.route("/optional", methods=["POST"])
+    @jwt_required(optional=True)
+    def optional_protected():
+        return jsonify(foo="bar")
+
+    test_client = app.test_client()
+    with app.test_request_context():
+        access_token = create_access_token("username")
+
+    headers = {"Authorization": f"Bearer {access_token}"}
+    response = test_client.post("/protected", json=[1, 2], headers=headers)
+    assert response.status_code == HTTPStatus.OK
+    assert response.get_json() == {"foo": "bar"}
+
+    response = test_client.post("/optional", json=[1, 2])
+    assert response.status_code == HTTPStatus.OK
+    assert response.get_json() == {"foo": "bar"}
+
+
 def test_defaults(app):
     test_client = app.test_client()
 

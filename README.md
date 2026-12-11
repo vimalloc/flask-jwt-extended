@@ -34,7 +34,7 @@ Come chat with the community or ask questions at https://discord.gg/EJBsbFd
 Before making any changes, make sure to install the development requirements and setup the git hooks which will automatically lint and format your changes.
 
 ```bash
-uv sync uv sync --all-extras
+uv sync --all-extras
 uv run pre-commit install
 ```
 

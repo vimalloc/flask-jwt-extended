@@ -1,8 +1,10 @@
 name: Type Check
 
 on:
-  - push
-  - pull_request
+  push:
+    branches:
+      - main
+  pull_request:
 
 permissions:
   contents: read
@@ -24,13 +26,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: latest-known
+          require-checksums: true
           python-version: ${{ matrix.python }}
 
-      - name: Install Dependencies
-        run: pip install tox
-
       - name: Type Check
-        run: tox -e mypy
+        run: uv run just type_check

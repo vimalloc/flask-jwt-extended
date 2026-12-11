@@ -1,3 +1,5 @@
+from importlib.metadata import version
+
 from .jwt_manager import JWTManager as JWTManager
 from .utils import create_access_token as create_access_token
 from .utils import create_refresh_token as create_refresh_token
@@ -19,4 +21,4 @@ from .utils import unset_refresh_cookies as unset_refresh_cookies
 from .view_decorators import jwt_required as jwt_required
 from .view_decorators import verify_jwt_in_request as verify_jwt_in_request
 
-__version__ = "4.7.4"
+__version__ = version("flask-jwt-extended")

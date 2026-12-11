@@ -14,7 +14,6 @@ dependencies = [
     "flask>=2.0,<4.0",
     "pyjwt>=2.11.0,<3.0",
     "werkzeug>=0.14",
-    "zizmor>=1.33.1",
 ]
 classifiers=[
     "Development Status :: 5 - Production/Stable",
@@ -59,6 +58,7 @@ dev = [
     "rust-just>=1.59.0",
     "sphinx>=9.0.4",
     "types-python-dateutil>=2.9.0.20261122",
+    "zizmor>=1.33.1",
 ]
 
 [build-system]

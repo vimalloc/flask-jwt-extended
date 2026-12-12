@@ -160,3 +160,34 @@ def test_addition_claims_merge_tie_goes_to_create_access_token(app):
     response = test_client.get("/protected", headers=make_headers(access_token))
     assert response.get_json()["default"] == "foo"
     assert response.status_code == HTTPStatus.OK
+
+
+def test_additional_claims_do_not_modify_loader_result(app):
+    jwt = get_jwt_manager(app)
+    loader_claims = {"role": "viewer"}
+
+    # The loader may hand back a dict it keeps, for example a cached result.
+    @jwt.additional_claims_loader
+    def add_claims(identity):
+        return loader_claims
+
+    with app.test_request_context():
+        admin_token = create_access_token(
+            "username", additional_claims={"role": "admin"}
+        )
+        assert decode_token(admin_token)["role"] == "admin"
+
+        # Claims passed for one token must not end up in later tokens.
+        assert loader_claims == {"role": "viewer"}
+        assert decode_token(create_access_token("username"))["role"] == "viewer"
+
+
+def test_additional_claims_loader_returning_none(app):
+    jwt = get_jwt_manager(app)
+
+    @jwt.additional_claims_loader
+    def add_claims(identity):
+        return None
+
+    with app.test_request_context():
+        assert decode_token(create_access_token("username"))["sub"] == "username"

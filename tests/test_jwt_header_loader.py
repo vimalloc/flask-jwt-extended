@@ -8,6 +8,7 @@ from flask_jwt_extended import (
     create_access_token,
     create_refresh_token,
     get_jwt_header,
+    get_unverified_jwt_headers,
     jwt_required,
 )
 from tests.utils import JWT_SECRET_KEY, get_jwt_manager, make_headers
@@ -133,3 +134,33 @@ def test_jwt_header_in_refresh_token_specified_at_creation_override(app):
     response = test_client.get("/protected2", headers=make_headers(access_token))
     assert response.get_json().get("foo") == "bar"
     assert response.status_code == HTTPStatus.OK
+
+
+def test_additional_headers_do_not_modify_loader_result(app):
+    jwt = get_jwt_manager(app)
+    loader_headers = {"foo": "bar"}
+
+    # The loader may hand back a dict it keeps, for example a cached result.
+    @jwt.additional_headers_loader
+    def add_jwt_headers(identity):
+        return loader_headers
+
+    with app.test_request_context():
+        create_access_token("username", additional_headers={"kid": "other"})
+
+        # Headers passed for one token must not end up in later tokens.
+        assert loader_headers == {"foo": "bar"}
+        header = get_unverified_jwt_headers(create_access_token("username"))
+        assert "kid" not in header
+
+
+def test_additional_headers_loader_returning_none(app):
+    jwt = get_jwt_manager(app)
+
+    @jwt.additional_headers_loader
+    def add_jwt_headers(identity):
+        return None
+
+    with app.test_request_context():
+        header = get_unverified_jwt_headers(create_access_token("username"))
+        assert header["alg"] == "HS256"

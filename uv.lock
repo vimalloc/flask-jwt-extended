@@ -644,7 +644,6 @@ dependencies = [
     { name = "flask" },
     { name = "pyjwt" },
     { name = "werkzeug" },
-    { name = "zizmor" },
 ]
 
 [package.optional-dependencies]
@@ -667,6 +666,7 @@ dev = [
     { name = "sphinx", version = "9.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.12.*'" },
     { name = "sphinx", version = "9.2.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "types-python-dateutil" },
+    { name = "zizmor" },
 ]
 
 [package.metadata]
@@ -675,7 +675,6 @@ requires-dist = [
     { name = "flask", specifier = ">=2.0,<4.0" },
     { name = "pyjwt", specifier = ">=2.11.0,<3.0" },
     { name = "werkzeug", specifier = ">=0.14" },
-    { name = "zizmor", specifier = ">=1.33.1" },
 ]
 provides-extras = ["asymmetric-crypto"]
 
@@ -692,6 +691,7 @@ dev = [
     { name = "rust-just", specifier = ">=1.59.0" },
     { name = "sphinx", specifier = ">=9.0.4" },
     { name = "types-python-dateutil", specifier = ">=2.9.0.20261122" },
+    { name = "zizmor", specifier = ">=1.33.1" },
 ]
 
 [[package]]

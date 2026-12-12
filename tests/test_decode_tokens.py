@@ -23,7 +23,7 @@ from flask_jwt_extended import (
     get_unverified_jwt_headers,
 )
 from flask_jwt_extended.config import config
-from flask_jwt_extended.exceptions import JWTDecodeError
+from flask_jwt_extended.exceptions import CSRFError, JWTDecodeError
 from tests.utils import JWT_SECRET_KEY, encode_token, get_jwt_manager
 
 
@@ -56,6 +56,24 @@ def test_missing_claims(app, default_access_token, missing_claims):
 
     with pytest.raises(JWTDecodeError), app.test_request_context():
         decode_token(missing_jwt_token, csrf_value="abcd")
+
+
+@pytest.mark.parametrize("csrf_value", ["caf\u00e9", "\ud800", "abc\u0434"])
+def test_non_ascii_csrf_value(app, default_access_token, csrf_value):
+    token = encode_token(app, default_access_token)
+
+    with pytest.raises(CSRFError), app.test_request_context():
+        decode_token(token, csrf_value=csrf_value)
+
+
+def test_non_ascii_csrf_claim(app, default_access_token):
+    default_access_token["csrf"] = "caf\u00e9"
+    token = encode_token(app, default_access_token)
+
+    with app.test_request_context():
+        assert decode_token(token, csrf_value="caf\u00e9")["csrf"] == "caf\u00e9"
+        with pytest.raises(CSRFError):
+            decode_token(token, csrf_value="cafe")
 
 
 def test_default_decode_token_values(app, default_access_token):

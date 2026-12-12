@@ -201,6 +201,31 @@ def test_non_matching_csrf_token(app, options):
         ("/access_token", "/post_protected"),
     ],
 )
+@pytest.mark.parametrize("csrf_token", ["caf\u00e9", "\u00ff" * 36])
+def test_non_ascii_csrf_token(app, options, csrf_token):
+    app.config["JWT_CSRF_CHECK_FORM"] = True
+    test_client = app.test_client()
+    auth_url, post_url = options
+
+    # Get the jwt cookies and csrf double submit tokens
+    test_client.get(auth_url)
+
+    response = test_client.post(post_url, headers={"X-CSRF-TOKEN": csrf_token})
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.get_json() == {"msg": "CSRF double submit tokens do not match"}
+
+    response = test_client.post(post_url, data={"csrf_token": csrf_token})
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+    assert response.get_json() == {"msg": "CSRF double submit tokens do not match"}
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        ("/refresh_token", "/post_refresh_protected"),
+        ("/access_token", "/post_protected"),
+    ],
+)
 def test_csrf_disabled(app, options):
     app.config["JWT_COOKIE_CSRF_PROTECT"] = False
     test_client = app.test_client()

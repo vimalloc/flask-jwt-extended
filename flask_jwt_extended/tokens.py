@@ -114,7 +114,10 @@ def _decode_jwt(
     if csrf_value:
         if "csrf" not in decoded_token:
             raise JWTDecodeError("Missing claim: csrf")
-        if not compare_digest(decoded_token["csrf"], csrf_value):
+        if not compare_digest(
+            decoded_token["csrf"].encode("utf-8", "surrogatepass"),
+            csrf_value.encode("utf-8", "surrogatepass"),
+        ):
             raise CSRFError("CSRF double submit tokens do not match")
 
     return decoded_token

@@ -153,7 +153,7 @@ def test_custom_header_type(app):
 
 def test_missing_headers(app):
     test_client = app.test_client()
-    jwtM = get_jwt_manager(app)
+    jwt_manager = get_jwt_manager(app)
 
     # Ensure 'default' no headers response
     response = test_client.get("/protected", headers=None)
@@ -161,7 +161,7 @@ def test_missing_headers(app):
     assert response.get_json() == {"msg": "Missing Authorization Header"}
 
     # Test custom no headers response
-    @jwtM.unauthorized_loader
+    @jwt_manager.unauthorized_loader
     def custom_response(err_str):
         return jsonify(foo="bar"), 201
 

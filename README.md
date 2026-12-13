@@ -31,15 +31,21 @@ Come chat with the community or ask questions at https://discord.gg/EJBsbFd
 
 ### Contributing
 
-Before making any changes, make sure to install the development requirements and setup the git hooks which will automatically lint and format your changes.
+Install the locked development dependencies and Git hooks before making changes.
 
 ```bash
-uv sync --all-extras
+uv sync --locked --all-extras
 uv run pre-commit install
 ```
 
-We require 100% code coverage in our unit tests. You can run the tests locally with `uv run just` which ensures that all tests pass, tests provide complete code coverage, documentation builds, type checking is valid, and style guide are adhered to.
+Run `uv run just` for the full set of checks, including unit tests, the
+required 100% coverage, documentation, type checking, and linting.
+Use `uv run just --list` to see the available checks and `uv run just test`
+to run the unit tests with the project's Python interpreter.
 
-A subset of checks can run using just. You can view them using `uv run just -l` and running them via `uv run just <check>`
+Run `uv run just build_docs` to build the HTML documentation with warnings
+treated as errors, then open `docs/_build/html/index.html`. Run
+`uv run just check_docs_links` to check external links separately.
 
-We also require features to be well documented. You can generate a local copy of the documentation via `uv run just build_docs`
+`pyproject.toml` defines dependency ranges, `uv.lock` records resolved versions,
+and `justfile` defines contributor checks, including the Flask compatibility tests.

@@ -49,3 +49,23 @@ treated as errors, then open `docs/_build/html/index.html`. Run
 
 `pyproject.toml` defines dependency ranges, `uv.lock` records resolved versions,
 and `justfile` defines contributor checks, including the Flask compatibility tests.
+
+### Publishing to PyPI
+
+Before publishing, verify that the `Flask-JWT-Extended` project has a
+GitHub Trusted Publisher with these settings. [PyPI setup guide](https://docs.pypi.org/trusted-publishers/adding-a-publisher/)
+
+| Setting | Value |
+| --- | --- |
+| Owner | `vimalloc` |
+| Repository | `flask-jwt-extended` |
+| Workflow filename | `publish_flask_jwt_extended.yml` |
+| Environment | `pypi` |
+
+Set the version in `pyproject.toml` and run `uv lock` before pushing the
+matching version tag to the upstream repository. CI tests both the wheel and
+source distribution before publishing them with attestations. [Release workflow](.github/workflows/publish_flask_jwt_extended.yml)
+
+After publishing, open the release's **Security** tab on PyPI. Check that the
+wheel and source distribution each have an attestation that identifies
+`vimalloc/flask-jwt-extended` and the commit referenced by the release tag. [PyPI provenance guide](https://docs.pypi.org/using-pypi/package-security/provenance/)

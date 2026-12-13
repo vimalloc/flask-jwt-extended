@@ -35,3 +35,27 @@ jobs:
 
       - name: Unit Tests
         run: uv run just test
+
+  minimum-dependencies:
+    name: Minimum dependencies (Python 3.11)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: '3.11'
+
+      - name: Import and test with minimum dependencies
+        run: >-
+          uv run --locked --all-extras
+          --with 'Flask==2.0.0'
+          --with 'Werkzeug==2.0.0'
+          --with 'PyJWT==2.11.0'
+          python -c "import flask_jwt_extended; import pytest; raise SystemExit(pytest.main())"

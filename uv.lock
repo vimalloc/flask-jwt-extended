@@ -668,6 +668,10 @@ dev = [
     { name = "types-python-dateutil" },
     { name = "zizmor" },
 ]
+test = [
+    { name = "pytest" },
+    { name = "python-dateutil" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -692,6 +696,10 @@ dev = [
     { name = "sphinx", specifier = ">=9.0.4" },
     { name = "types-python-dateutil", specifier = ">=2.9.0.20261122" },
     { name = "zizmor", specifier = ">=1.33.1" },
+]
+test = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "python-dateutil", specifier = ">=4.0.0" },
 ]
 
 [[package]]

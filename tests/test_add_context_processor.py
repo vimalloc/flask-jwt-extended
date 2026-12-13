@@ -32,7 +32,7 @@ def test_add_context_processor(app):
 
     access_headers = {"Authorization": f"Bearer {access_token}"}
     response = test_client.get("/context_current_user", headers=access_headers)
-    assert response.text == "test_user"
+    assert response.get_data(as_text=True) == "test_user"
 
 
 def test_no_add_context_processor(app):
@@ -49,4 +49,4 @@ def test_no_add_context_processor(app):
 
     access_headers = {"Authorization": f"Bearer {access_token}"}
     response = test_client.get("/context_current_user", headers=access_headers)
-    assert response.text == ""
+    assert response.get_data(as_text=True) == ""

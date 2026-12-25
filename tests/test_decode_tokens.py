@@ -408,3 +408,36 @@ def test_disable_nbf_encoding(app):
         access_token = create_access_token("username", fresh=True)
         decoded = decode_token(access_token)
         assert "nbf" not in decoded
+
+
+@pytest.mark.parametrize(
+    ("claim", "value"),
+    [
+        ("fresh", None),
+        ("fresh", "yes"),
+        ("fresh", [1]),
+        ("fresh", {"a": 1}),
+        ("type", 123),
+        ("type", ["access"]),
+        ("type", None),
+        ("csrf", 123),
+        ("csrf", ["abcd"]),
+        ("csrf", None),
+    ],
+)
+def test_malformed_claim_types(app, default_access_token, claim, value):
+    default_access_token[claim] = value
+    token = encode_token(app, default_access_token)
+    with pytest.raises(JWTDecodeError), app.test_request_context():
+        decode_token(token, csrf_value="abcd")
+
+
+def test_custom_string_type_and_numeric_fresh_still_decode(app, default_access_token):
+    fresh_timestamp = 9999999999
+    default_access_token["type"] = "custom"
+    default_access_token["fresh"] = fresh_timestamp
+    token = encode_token(app, default_access_token)
+    with app.test_request_context():
+        decoded = decode_token(token, csrf_value="abcd")
+    assert decoded["type"] == "custom"
+    assert decoded["fresh"] == fresh_timestamp

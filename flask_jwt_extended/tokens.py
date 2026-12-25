@@ -1,3 +1,4 @@
+import math
 import uuid
 from collections.abc import Iterable
 from datetime import UTC, datetime, timedelta
@@ -113,6 +114,8 @@ def _decode_jwt(
     if "jti" not in decoded_token:
         decoded_token["jti"] = None
 
+    _validate_claim_types(decoded_token)
+
     if csrf_value:
         if "csrf" not in decoded_token:
             raise JWTDecodeError("Missing claim: csrf")
@@ -123,3 +126,20 @@ def _decode_jwt(
             raise CSRFError("CSRF double submit tokens do not match")
 
     return decoded_token
+
+
+def _validate_claim_types(decoded_token: dict) -> None:
+    # Reject malformed types for the claims this library interprets itself,
+    # so they fail as a decode error instead of crashing later checks or
+    # being silently treated as an access token.
+    if not isinstance(decoded_token["type"], str):
+        raise JWTDecodeError("Invalid claim: type must be a string")
+
+    fresh = decoded_token["fresh"]
+    if not isinstance(fresh, bool) and (
+        not isinstance(fresh, (int, float)) or not math.isfinite(fresh)
+    ):
+        raise JWTDecodeError("Invalid claim: fresh must be a boolean or a number")
+
+    if "csrf" in decoded_token and not isinstance(decoded_token["csrf"], str):
+        raise JWTDecodeError("Invalid claim: csrf must be a string")

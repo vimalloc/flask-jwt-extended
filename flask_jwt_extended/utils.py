@@ -149,8 +149,10 @@ def create_access_token(
 
     :param expires_delta:
         A ``datetime.timedelta`` for how long this token should last before it
-        expires. Set to False to disable expiration. If this is None, it will use
-        the ``JWT_ACCESS_TOKEN_EXPIRES`` config value (see :ref:`Configuration Options`)
+        expires. Set to False or a zero timedelta, such as ``timedelta(0)``,
+        to disable expiration and create a token that never expires. If this
+        is None, it will use the ``JWT_ACCESS_TOKEN_EXPIRES`` config value
+        (see :ref:`Configuration Options`)
 
     :param additional_claims:
         Optional. A hash of claims to include in the access token.  These claims are
@@ -194,8 +196,10 @@ def create_refresh_token(
 
     :param expires_delta:
         A ``datetime.timedelta`` for how long this token should last before it expires.
-        Set to False to disable expiration. If this is None, it will use the
-        ``JWT_REFRESH_TOKEN_EXPIRES`` config value (see :ref:`Configuration Options`)
+        Set to False or a zero timedelta, such as ``timedelta(0)``, to
+        disable expiration and create a token that never expires. If this is
+        None, it will use the ``JWT_REFRESH_TOKEN_EXPIRES`` config value (see
+        :ref:`Configuration Options`)
 
     :param additional_claims:
         Optional. A hash of claims to include in the refresh token. These claims are

@@ -172,6 +172,26 @@ def test_never_expire_token(app):
             assert "exp" not in decoded
 
 
+@pytest.mark.parametrize("zero_expires", [0, timedelta(0), relativedelta()])
+def test_zero_expiration_never_expires(app, zero_expires):
+    # A zero expiration is treated the same as False: the token is created
+    # without an exp claim and never expires. This is documented behavior
+    # (see JWT_ACCESS_TOKEN_EXPIRES / JWT_REFRESH_TOKEN_EXPIRES), pinned
+    # here so it cannot change silently.
+    app.config["JWT_ACCESS_TOKEN_EXPIRES"] = zero_expires
+    app.config["JWT_REFRESH_TOKEN_EXPIRES"] = zero_expires
+    with app.test_request_context():
+        access_token = create_access_token("username")
+        refresh_token = create_refresh_token("username")
+        for token in (access_token, refresh_token):
+            assert "exp" not in decode_token(token)
+
+        access_token = create_access_token("username", expires_delta=timedelta(0))
+        refresh_token = create_refresh_token("username", expires_delta=timedelta(0))
+        for token in (access_token, refresh_token):
+            assert "exp" not in decode_token(token)
+
+
 def test_nbf_token_in_future(app):
     date_in_future = datetime.now(UTC) + timedelta(seconds=30)
 

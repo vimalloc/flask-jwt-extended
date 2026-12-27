@@ -83,8 +83,12 @@ General Options:
     `dateutil.relativedelta <https://dateutil.readthedocs.io/en/stable/relativedelta.html>`_,
     or a number of seconds (``Integer``).
 
-    If set to ``False`` tokens will never expire. **This is dangerous and should
-    be avoided in most case**
+    If set to ``False``, ``0``, or a zero-length timedelta such as
+    ``datetime.timedelta(0)``, tokens will never expire: no ``exp`` claim is
+    added to the token. **This is dangerous and should be avoided in most
+    cases.** Prefer an explicit ``False`` over a zero value if you really want
+    a token that never expires, so the intent is clear to readers of your
+    configuration.
 
     This can be overridden on a per token basis by passing the ``expires_delta``
     argument to :func:`flask_jwt_extended.create_access_token`
@@ -206,8 +210,12 @@ General Options:
     `dateutil.relativedelta <https://dateutil.readthedocs.io/en/stable/relativedelta.html>`_,
     or a number of seconds (``Integer``).
 
-    If set to ``False`` tokens will never expire. **This is dangerous and should
-    be avoided in most case**
+    If set to ``False``, ``0``, or a zero-length timedelta such as
+    ``datetime.timedelta(0)``, tokens will never expire: no ``exp`` claim is
+    added to the token. **This is dangerous and should be avoided in most
+    cases.** Prefer an explicit ``False`` over a zero value if you really want
+    a token that never expires, so the intent is clear to readers of your
+    configuration.
 
     This can be overridden on a per token basis by passing the ``expires_delta``
     argument to :func:`flask_jwt_extended.create_refresh_token`

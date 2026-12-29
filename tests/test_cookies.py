@@ -516,6 +516,31 @@ def test_cookies_without_csrf(app):
     assert refresh_cookie is not None
 
 
+@pytest.mark.parametrize(
+    "config_option",
+    ["JWT_COOKIE_CSRF_PROTECT", "JWT_CSRF_IN_COOKIES"],
+)
+@pytest.mark.parametrize(
+    "options",
+    [
+        ("/delete_access_tokens", "access_token_cookie", "csrf_access_token"),
+        ("/delete_refresh_tokens", "refresh_token_cookie", "csrf_refresh_token"),
+    ],
+)
+def test_unset_cookies_without_csrf_cookie(app, config_option, options):
+    app.config[config_option] = False
+    delete_url, cookie_name, csrf_cookie_name = options
+
+    response = app.test_client().get(delete_url)
+    cookies = response.headers.getlist("Set-Cookie")
+    assert len(cookies) == 1
+
+    cookie = _get_cookie_from_response(response, cookie_name)
+    assert cookie is not None
+    assert cookie[cookie_name] == ""
+    assert _get_cookie_from_response(response, csrf_cookie_name) is None
+
+
 def test_jwt_optional_with_csrf_enabled(app):
     test_client = app.test_client()
 

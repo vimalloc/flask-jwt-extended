@@ -56,6 +56,53 @@ def test_default_headers(app):
     assert response.get_json() == {"foo": "bar"}
 
 
+@pytest.mark.parametrize("scheme", ["bearer", "BEARER", "BeArEr"])
+def test_header_type_is_case_insensitive(app, scheme):
+    # RFC 9110, Section 11.6.2: the authentication scheme is a
+    # case-insensitive token, so any casing of "Bearer" must work.
+    test_client = app.test_client()
+
+    with app.test_request_context():
+        access_token = create_access_token("username")
+
+    access_headers = {"Authorization": f"{scheme} {access_token}"}
+    response = test_client.get("/protected", headers=access_headers)
+    assert response.status_code == HTTPStatus.OK
+    assert response.get_json() == {"foo": "bar"}
+
+    # Also when combined with other field values
+    access_headers = {"Authorization": f"Basic creds, {scheme} {access_token}"}
+    response = test_client.get("/protected", headers=access_headers)
+    assert response.status_code == HTTPStatus.OK
+    assert response.get_json() == {"foo": "bar"}
+
+
+def test_duplicate_header_type_with_different_casing_fails(app):
+    test_client = app.test_client()
+
+    with app.test_request_context():
+        access_token = create_access_token("username")
+
+    access_headers = {
+        "Authorization": f"Bearer {access_token}, bearer {access_token}"
+    }
+    response = test_client.get("/protected", headers=access_headers)
+    assert response.status_code == HTTPStatus.UNAUTHORIZED
+
+
+def test_custom_header_type_is_case_insensitive(app):
+    app.config["JWT_HEADER_TYPE"] = "JWT"
+    test_client = app.test_client()
+
+    with app.test_request_context():
+        access_token = create_access_token("username")
+
+    access_headers = {"Authorization": f"jwt {access_token}"}
+    response = test_client.get("/protected", headers=access_headers)
+    assert response.status_code == HTTPStatus.OK
+    assert response.get_json() == {"foo": "bar"}
+
+
 def test_header_with_trailing_spaces_and_commas(app):
     test_client = app.test_client()
 

@@ -206,7 +206,14 @@ def _decode_jwt_from_headers() -> tuple[str, None]:
     # <HeaderName>: <field> <value>, <field> <value>, etc...
     if header_type:
         field_values = split(r",\s*", auth_header)
-        jwt_headers = [s for s in field_values if s and s.split()[0] == header_type]
+        # The authentication scheme is a case-insensitive token
+        # (RFC 9110, Section 11.6.2), so "bearer" and "Bearer" are
+        # the same header type.
+        jwt_headers = [
+            s
+            for s in field_values
+            if s and s.split()[0].casefold() == header_type.casefold()
+        ]
         if len(jwt_headers) != 1:
             msg = (
                 f"Missing '{header_type}' type in '{header_name}' header. "
